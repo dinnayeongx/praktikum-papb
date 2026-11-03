@@ -1,7 +1,9 @@
 package com.example.navigationlab.ui.screen
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -9,10 +11,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.navigationlab.data.model.Student
@@ -21,52 +24,99 @@ import com.example.navigationlab.ui.home.HomeUiState
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
-    onOpenDetail: (Int) -> Unit,
-    onOpenProfile: () -> Unit,
-    onOpenAbout: () -> Unit
+    onSearchQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onStudentClick: (Int) -> Unit,
+    onRetry: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(16.dp)
     ) {
         Text(
             text = "Daftar Mahasiswa",
-            style = MaterialTheme.typography.headlineMedium
+            modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        if (uiState.students.isEmpty()) {
-            Text("Belum ada data mahasiswa.")
-        } else {
-            LazyColumn(
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = uiState.searchQuery,
+                onValueChange = onSearchQueryChange,
+                label = { Text("Cari mahasiswa") },
+                placeholder = { Text("Masukkan nama...") },
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(
-                    items = uiState.students,
-                    key = { student -> student.id }
-                ) { student ->
-                    StudentItem(
-                        student = student,
-                        onClick = { onOpenDetail(student.id) }
-                    )
-                }
+                singleLine = true
+            )
+
+            Button(onClick = onSearch) {
+                Text("Cari")
             }
         }
 
-        OutlinedButton(
-            onClick = onOpenProfile,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Buka Profile")
-        }
+        when {
+            uiState.isLoading -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator()
+                    Text(
+                        text = "Memuat data...",
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+            }
 
-        OutlinedButton(
-            onClick = onOpenAbout,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Buka About")
+            uiState.errorMessage != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(text = uiState.errorMessage)
+
+                    Button(
+                        onClick = onRetry,
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Text("Coba Lagi")
+                    }
+                }
+            }
+
+            uiState.students.isEmpty() -> {
+                Text(
+                    text = "Data mahasiswa tidak ditemukan.",
+                    modifier = Modifier.padding(top = 16.dp)
+                )
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(
+                        items = uiState.students,
+                        key = { student -> student.id }
+                    ) { student ->
+                        StudentItem(
+                            student = student,
+                            onClick = { onStudentClick(student.id) }
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -77,35 +127,24 @@ private fun StudentItem(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "ID: ${student.id}",
-                style = MaterialTheme.typography.labelLarge
-            )
-
-            Text(
-                text = student.name,
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Text(
-                text = student.program,
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            Button(
-                onClick = onClick,
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier.weight(1f)
             ) {
-                Text("Lihat Detail")
+                Text(text = "ID: ${student.id}")
+                Text(text = student.name)
             }
+
+            Text(text = "→")
         }
     }
 }

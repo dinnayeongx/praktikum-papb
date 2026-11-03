@@ -10,8 +10,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.navigationlab.Routes
+import com.example.navigationlab.data.remote.RetrofitClient
+import com.example.navigationlab.data.remote.StudentRemoteDataSource
 import com.example.navigationlab.data.repository.DefaultStudentRepository
-import com.example.navigationlab.data.source.StudentLocalDataSource
+//import com.example.navigationlab.data.source.StudentLocalDataSource
 import com.example.navigationlab.ui.detail.DetailViewModel
 import com.example.navigationlab.ui.home.HomeViewModel
 import com.example.navigationlab.ui.screen.AboutScreen
@@ -21,12 +23,11 @@ import com.example.navigationlab.ui.screen.ProfileScreen
 
 @Composable
 fun NavigationLabApp() {
-    val dataSource = remember {
-        StudentLocalDataSource()
+    val remoteDataSource = remember {
+        StudentRemoteDataSource(RetrofitClient.apiService)
     }
-
     val repository = remember {
-        DefaultStudentRepository(dataSource)
+        DefaultStudentRepository(remoteDataSource)
     }
 
     val navController = rememberNavController()
@@ -36,9 +37,7 @@ fun NavigationLabApp() {
         startDestination = Routes.HOME
     ) {
         composable(Routes.HOME) {
-            val homeViewModel: HomeViewModel = viewModel(
-                factory = HomeViewModel.factory(repository)
-            )
+            val homeViewModel = remember { HomeViewModel(repository) }
 
             LaunchedEffect(Unit) {
                 homeViewModel.loadStudents()
@@ -46,17 +45,10 @@ fun NavigationLabApp() {
 
             HomeScreen(
                 uiState = homeViewModel.uiState,
-                onOpenDetail = { studentId ->
-                    navController.navigate(
-                        Routes.detail(studentId)
-                    )
-                },
-                onOpenProfile = {
-                    navController.navigate(Routes.PROFILE)
-                },
-                onOpenAbout = {
-                    navController.navigate(Routes.ABOUT)
-                }
+                onSearchQueryChange = homeViewModel::onSearchQueryChange,
+                onSearch = homeViewModel::searchStudents,
+                onStudentClick = { id -> navController.navigate(Routes.detail(id)) },
+                onRetry = homeViewModel::loadStudents
             )
         }
 

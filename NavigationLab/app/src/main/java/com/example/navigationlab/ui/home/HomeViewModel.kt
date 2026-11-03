@@ -10,28 +10,56 @@ import com.example.navigationlab.data.repository.StudentRepository
 class HomeViewModel(
     private val repository: StudentRepository
 ) : ViewModel() {
-
     var uiState by mutableStateOf(HomeUiState())
         private set
-
+    init { loadStudents() }
     fun loadStudents() {
-        uiState = HomeUiState(
-            students = repository.getStudents()
-        )
+        uiState = uiState.copy(isLoading = true, errorMessage = null)
+        repository.getStudents { result ->
+            result
+                .onSuccess { data ->
+                    uiState = HomeUiState(students = data)
+                }
+                .onFailure { error ->
+                    uiState = HomeUiState(
+                        errorMessage = error.message ?: "Gagal mengambil data"
+                    )
+                }
+        }
     }
 
-    companion object {
-        fun factory(
-            repository: StudentRepository
-        ): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
+    fun onSearchQueryChange(query: String) {
+        uiState = uiState.copy(searchQuery = query)
+    }
 
-                @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(
-                    modelClass: Class<T>
-                ): T {
-                    return HomeViewModel(repository) as T
+    fun searchStudents() {
+        val query = uiState.searchQuery.trim()
+
+        if (query.isEmpty()) {
+            loadStudents()
+            return
+        }
+
+        uiState = uiState.copy(
+            isLoading = true,
+            errorMessage = null
+        )
+
+        repository.searchStudents(query) { result ->
+            result
+                .onSuccess { data ->
+                    uiState = uiState.copy(
+                        students = data,
+                        isLoading = false,
+                        errorMessage = null
+                    )
                 }
-            }
+                .onFailure { error ->
+                    uiState = uiState.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "Gagal mencari mahasiswa"
+                    )
+                }
+        }
     }
 }

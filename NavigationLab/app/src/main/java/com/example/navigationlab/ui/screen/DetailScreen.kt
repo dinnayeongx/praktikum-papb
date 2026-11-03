@@ -27,12 +27,13 @@ fun DetailScreen(
         when {
             uiState.errorMessage != null ->
                 Text(uiState.errorMessage)
+
             uiState.student != null -> {
-                val student = uiState.student
-                Text("ID: ${student.id}")
-                Text("Nama: ${student.name}")
-                Text("Program: ${student.program}")
-                Text("Angkatan: ${student.year}")
+                val data = uiState.student
+
+                Text(data.name, style = MaterialTheme.typography.headlineSmall)
+                Text("Email: ${data.email}")
+                Text("University: ${data.university}")
             }
         }
         Button(onClick = onBack) {
