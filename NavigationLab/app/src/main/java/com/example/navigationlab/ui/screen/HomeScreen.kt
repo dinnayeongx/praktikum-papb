@@ -24,10 +24,12 @@ import com.example.navigationlab.ui.home.HomeUiState
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
+    searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
-    onSearch: () -> Unit,
     onStudentClick: (Int) -> Unit,
-    onRetry: () -> Unit
+    onRefresh: () -> Unit,
+    onOpenAbout: () -> Unit,
+    onOpenProfile: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -39,23 +41,21 @@ fun HomeScreen(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = onSearchQueryChange,
-                label = { Text("Cari mahasiswa") },
-                placeholder = { Text("Masukkan nama...") },
-                modifier = Modifier.weight(1f),
-                singleLine = true
-            )
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchQueryChange,
+            label = { Text("Cari profil") },
+            modifier = Modifier.fillMaxWidth()
+        )
 
-            Button(onClick = onSearch) {
-                Text("Cari")
-            }
+        Button(
+            onClick = onRefresh,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            enabled = !uiState.isLoading
+        ) {
+            Text("Refresh")
         }
 
         when {
@@ -84,7 +84,7 @@ fun HomeScreen(
                     Text(text = uiState.errorMessage)
 
                     Button(
-                        onClick = onRetry,
+                        onClick = onRefresh,
                         modifier = Modifier.padding(top = 8.dp)
                     ) {
                         Text("Coba Lagi")
@@ -103,6 +103,7 @@ fun HomeScreen(
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f)
                         .padding(top = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -112,10 +113,33 @@ fun HomeScreen(
                     ) { student ->
                         StudentItem(
                             student = student,
-                            onClick = { onStudentClick(student.id) }
+                            onClick = {
+                                onStudentClick(student.id)
+                            }
                         )
                     }
                 }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = onOpenAbout,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("About")
+            }
+
+            Button(
+                onClick = onOpenProfile,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Profile")
             }
         }
     }

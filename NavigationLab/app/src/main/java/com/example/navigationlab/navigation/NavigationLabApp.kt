@@ -1,8 +1,9 @@
 package com.example.navigationlab.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -13,7 +14,6 @@ import com.example.navigationlab.Routes
 import com.example.navigationlab.data.remote.RetrofitClient
 import com.example.navigationlab.data.remote.StudentRemoteDataSource
 import com.example.navigationlab.data.repository.DefaultStudentRepository
-//import com.example.navigationlab.data.source.StudentLocalDataSource
 import com.example.navigationlab.ui.detail.DetailViewModel
 import com.example.navigationlab.ui.home.HomeViewModel
 import com.example.navigationlab.ui.screen.AboutScreen
@@ -37,18 +37,27 @@ fun NavigationLabApp() {
         startDestination = Routes.HOME
     ) {
         composable(Routes.HOME) {
-            val homeViewModel = remember { HomeViewModel(repository) }
+            val homeViewModel: HomeViewModel = viewModel(
+                factory = HomeViewModel.factory(repository)
+            )
 
-            LaunchedEffect(Unit) {
-                homeViewModel.loadStudents()
-            }
+            val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+            val searchQuery by homeViewModel.searchQuery.collectAsStateWithLifecycle()
 
             HomeScreen(
-                uiState = homeViewModel.uiState,
+                uiState = uiState,
+                searchQuery = searchQuery,
                 onSearchQueryChange = homeViewModel::onSearchQueryChange,
-                onSearch = homeViewModel::searchStudents,
-                onStudentClick = { id -> navController.navigate(Routes.detail(id)) },
-                onRetry = homeViewModel::loadStudents
+                onStudentClick = { id ->
+                    navController.navigate(Routes.detail(id))
+                },
+                onRefresh = homeViewModel::refresh,
+                onOpenAbout = {
+                    navController.navigate(Routes.ABOUT)
+                },
+                onOpenProfile = {
+                    navController.navigate(Routes.PROFILE)
+                }
             )
         }
 
@@ -67,12 +76,15 @@ fun NavigationLabApp() {
                 factory = DetailViewModel.factory(repository)
             )
 
-            LaunchedEffect(studentId) {
+            val detailUiState =
+                detailViewModel.uiState.collectAsStateWithLifecycle()
+
+            androidx.compose.runtime.LaunchedEffect(studentId) {
                 detailViewModel.loadStudent(studentId)
             }
 
             DetailScreen(
-                uiState = detailViewModel.uiState,
+                uiState = detailUiState.value,
                 onBack = {
                     navController.popBackStack()
                 }
