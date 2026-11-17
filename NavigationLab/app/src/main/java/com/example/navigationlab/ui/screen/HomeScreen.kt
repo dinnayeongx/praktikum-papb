@@ -29,7 +29,8 @@ fun HomeScreen(
     onStudentClick: (Int) -> Unit,
     onRefresh: () -> Unit,
     onOpenAbout: () -> Unit,
-    onOpenProfile: () -> Unit
+    onOpenProfile: () -> Unit,
+    onOpenFavorite: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -128,6 +129,13 @@ fun HomeScreen(
                 .padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Button(
+                onClick = onOpenFavorite,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Favorite")
+            }
+
             Button(
                 onClick = onOpenAbout,
                 modifier = Modifier.weight(1f)

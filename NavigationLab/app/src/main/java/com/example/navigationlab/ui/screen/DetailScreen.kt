@@ -15,7 +15,8 @@ import com.example.navigationlab.ui.detail.DetailUiState
 @Composable
 fun DetailScreen(
     uiState: DetailUiState,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -35,6 +36,16 @@ fun DetailScreen(
                 Text("Email: ${data.email}")
                 Text("University: ${data.university}")
             }
+        }
+        Button(
+            onClick = onToggleFavorite
+        ) {
+            Text(
+                if (uiState.isFavorite)
+                    "Hapus dari Favorit"
+                else
+                    "Simpan ke Favorit"
+            )
         }
         Button(onClick = onBack) {
             Text("Kembali")
