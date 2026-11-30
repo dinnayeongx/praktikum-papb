@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.navigationlab.Routes
 import com.example.navigationlab.data.local.DatabaseProvider
+import com.example.navigationlab.data.location.DefaultLocationRepository
 import com.example.navigationlab.data.preferences.UserPreferencesRepository
 import com.example.navigationlab.data.remote.RetrofitClient
 import com.example.navigationlab.data.remote.StudentRemoteDataSource
@@ -21,11 +22,14 @@ import com.example.navigationlab.data.repository.FavoriteRepository
 import com.example.navigationlab.ui.detail.DetailViewModel
 import com.example.navigationlab.ui.favorites.FavoritesViewModel
 import com.example.navigationlab.ui.home.HomeViewModel
+import com.example.navigationlab.ui.location.LocationScreen
+import com.example.navigationlab.ui.location.LocationViewModel
 import com.example.navigationlab.ui.screen.AboutScreen
 import com.example.navigationlab.ui.screen.DetailScreen
 import com.example.navigationlab.ui.screen.FavoritesScreen
 import com.example.navigationlab.ui.screen.HomeScreen
 import com.example.navigationlab.ui.screen.ProfileScreen
+import com.google.android.gms.location.LocationServices
 
 @Composable
 fun NavigationLabApp() {
@@ -49,6 +53,17 @@ fun NavigationLabApp() {
     }
 
     val navController = rememberNavController()
+
+    val locationClient = remember {
+        LocationServices.getFusedLocationProviderClient(context.applicationContext)
+    }
+
+    val locationRepository = remember {
+        DefaultLocationRepository(
+            context = context.applicationContext,
+            client = locationClient
+        )
+    }
 
     NavHost(
         navController = navController,
@@ -78,6 +93,9 @@ fun NavigationLabApp() {
                 },
                 onOpenFavorite = {
                     navController.navigate(Routes.FAVORITES)
+                },
+                onOpenLocation = {
+                    navController.navigate(Routes.LOCATION)
                 }
             )
         }
@@ -139,6 +157,16 @@ fun NavigationLabApp() {
                 onStudentClick = { studentId ->
                     navController.navigate("detail/$studentId")
                 }
+            )
+        }
+
+        composable(Routes.LOCATION) {
+            val locationViewModel: LocationViewModel = viewModel(
+                factory = LocationViewModel.factory(locationRepository)
+            )
+            LocationScreen(
+                viewModel = locationViewModel,
+                onBack = { navController.popBackStack() }
             )
         }
     }

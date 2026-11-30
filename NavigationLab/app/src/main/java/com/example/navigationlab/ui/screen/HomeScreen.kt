@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ fun HomeScreen(
     onOpenAbout: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenFavorite: () -> Unit,
+    onOpenLocation: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -39,7 +41,8 @@ fun HomeScreen(
     ) {
         Text(
             text = "Daftar Mahasiswa",
-            modifier = Modifier.padding(bottom = 16.dp)
+            modifier = Modifier.padding(bottom = 16.dp),
+            style = MaterialTheme.typography.headlineMedium
         )
 
         OutlinedTextField(
@@ -123,31 +126,49 @@ fun HomeScreen(
             }
         }
 
-        Row(
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Button(
-                onClick = onOpenFavorite,
-                modifier = Modifier.weight(1f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Favorite")
+                Button(
+                    onClick = onOpenFavorite,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Favorite")
+                }
+
+                Button(
+                    onClick = onOpenAbout,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("About")
+                }
             }
 
-            Button(
-                onClick = onOpenAbout,
-                modifier = Modifier.weight(1f)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("About")
-            }
+                Button(
+                    onClick = onOpenProfile,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Profile")
+                }
 
-            Button(
-                onClick = onOpenProfile,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Profile")
+                Button(
+                    onClick = onOpenLocation,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Buka Lokasi")
+                }
             }
         }
     }
